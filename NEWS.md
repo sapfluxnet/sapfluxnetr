@@ -1,3 +1,8 @@
+# sapfluxnetr 0.1.6
+
+* Fixed CRAN errors due to changes in `purrr`'s new version (PR by @hadley)  
+* Updated "Memory and parallelization" vignette as suggested by @HenrikBengtsson (Closes #30)
+
 # sapfluxnetr 0.1.5
 
 * Fixed CRAN checks for missing package anchors (Fixes #25)
