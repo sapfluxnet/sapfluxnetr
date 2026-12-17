@@ -17,3 +17,4 @@ tests/testthat/big_test/
 ^tic\.R$
 ^\.github$
 ^metadata\.yml$
+^CRAN-SUBMISSION$
