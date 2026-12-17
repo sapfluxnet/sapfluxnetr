@@ -81,9 +81,8 @@ when performed on a `sfn_data_multi` object. This is made thenks to the
 [furrr](https://github.com/futureverse/furrr) package, which uses the
 [future](https://github.com/futureverse/future) package behind the scenes.
 By default, the code will run in a sequential process, which is the usual way
-the R code runs. But setting the `future::plan` to `multicore` (in Linux),
-`multisession` (in Windows) or `multiprocess` (automatically choose between the
-previous plans depending on the system) will run the code in parallel, dividing
+the R code runs. But setting the `future::plan` to `multicore` (in Linux) or
+`multisession` (in Windows) will run the code in parallel, dividing
 the sites between the available cores.
 
     > Be advised, parallelization usually means more RAM used, so in systems
@@ -95,7 +94,7 @@ the sites between the available cores.
 library(future)
 
 # setting the plan
-plan('multiprocess')
+plan('multisession')
 
 # metrics!!
 daily_results_parallel <- sfn_sites_in_folder(folder) %>%
@@ -109,38 +108,3 @@ daily_results_parallel <- sfn_sites_in_folder(folder) %>%
 # Important to save, this way you will have access to the object in the future
 save(daily_results_parallel, file = 'daily_results_parallel.RData')
 ```
-
-
-### Memory limit
-
-When using `furrr`, even in the `sequential` plan, the `future` package sets
-a limit of $500MB$ for each core. With sapfluxnet data this limit is easily
-exceeded, causing an error. To avoid this we may want to set the
-`future.globals.maxSize` limit to a higher value ($1GB$ for example, but the
-limit wanted really depend on the plan and the number of sites):
-
-```{r max_limit, eval = FALSE}
-# future library
-library(future)
-
-# plan sequential, not really needed, as it is the default, but for the sake of
-# clarity
-plant('sequential')
-
-# up the limit to 1GB, this in bytes is 1014*1024^2 
-options('future.globals.maxSize' = 1014*1024^2)
-
-# do the metrics
-daily_results_limit <- sfn_sites_in_folder(folder) %>%
-  filter_sites_by_md(
-    si_biome %in% c("Temperate forest", 'Woodland/Shrubland'),
-    sites = sites, metadata = sfn_metadata
-  ) %>%
-  read_sfn_data(folder) %>%
-  daily_metrics(tidy = TRUE, metadata = sfn_metadata)
-
-# Important to save, this way you will have access to the object in the future
-save(daily_results_limit, file = 'daily_results_limit.RData')
-```
-
-
